@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zebilla Candoo — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0D0F14;
+  --surface:#151820;
+  --surface2:#1C2030;
+  --surface3:#232840;
+  --border:#2A2F45;
+  --accent:#FF6B35;
+  --accent2:#FFB347;
+  --text:#F0F2FF;
+  --text2:#8B92B0;
+  --text3:#555D7A;
+  --green:#2ECC8A;
+  --blue:#4B9EFF;
+  --red:#FF4F6B;
+  --yellow:#FFD166;
+  --radius:12px;
+  --font-head:'Syne',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14px;min-height:100vh;display:flex;overflow-x:hidden}
+
+/* ── Sidebar ── */
+.sidebar{width:220px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0;flex-shrink:0;position:fixed;left:0;top:0;bottom:0;z-index:100}
+.logo{padding:20px 22px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.5px}
+.logo-text{font-family:var(--font-head);font-weight:700;font-size:15px;line-height:1.2}
+.logo-text span{display:block;font-size:10px;color:var(--text2);font-family:var(--font-body);font-weight:400}
+.nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.nav-section{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:10px 10px 6px;font-family:var(--font-head)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--text2);transition:all .18s;font-size:13px;font-weight:500;position:relative}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,rgba(255,107,53,.18),rgba(255,107,53,.08));color:var(--accent);border:1px solid rgba(255,107,53,.2)}
+.nav-item .nav-icon{font-size:16px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:2px 5px;border-radius:99px;font-weight:600}
+.sidebar-bottom{padding:16px 12px;border-top:1px solid var(--border)}
+.admin-card{display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:10px}
+.admin-avatar{width:32px;height:32px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff}
+.admin-info{flex:1;min-width:0}
+.admin-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-role{font-size:10px;color:var(--text2)}
+.online-dot{width:7px;height:7px;background:var(--green);border-radius:50%;flex-shrink:0}
+
+/* ── Main ── */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:16px;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:var(--font-head);font-weight:700;font-size:18px;flex:1}
+.topbar-title span{color:var(--accent)}
+.topbar-actions{display:flex;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font-body);font-size:13px;font-weight:500;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#ff5520}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface3);color:var(--text)}
+.btn-danger{background:rgba(255,79,107,.15);color:var(--red);border:1px solid rgba(255,79,107,.25)}
+.btn-success{background:rgba(46,204,138,.15);color:var(--green);border:1px solid rgba(46,204,138,.25)}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text2);font-size:13px}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:13px;width:180px}
+.search-bar input::placeholder{color:var(--text3)}
+.sos-badge{background:rgba(255,79,107,.2);color:var(--red);border:1px solid rgba(255,79,107,.4);padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;animation:pulse-sos 1.5s ease-in-out infinite;display:none}
+@keyframes pulse-sos{0%,100%{opacity:1}50%{opacity:.6}}
+.sos-badge.show{display:flex;align-items:center;gap:6px}
+
+/* ── Content area ── */
+.content{flex:1;padding:24px 28px;overflow-y:auto}
+.section{display:none}
+.section.active{display:block}
+
+/* ── Stats grid ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s}
+.stat-card:hover{border-color:var(--accent)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-line,var(--border));transition:background .2s}
+.stat-card:hover::before{background:var(--accent)}
+.stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:10px}
+.stat-value{font-family:var(--font-head);font-size:28px;font-weight:700;line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:6px}
+.stat-sub.up{color:var(--green)}
+.stat-sub.down{color:var(--red)}
+.stat-icon{position:absolute;top:16px;right:16px;font-size:22px;opacity:.4}
+
+/* ── Charts row ── */
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.chart-title{font-family:var(--font-head);font-weight:700;font-size:15px}
+.chart-legend{display:flex;gap:14px;font-size:12px;color:var(--text2)}
+.legend-dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:4px}
+
+/* ── Map ── */
+.map-section{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-bottom:24px}
+.map-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative}
+.map-canvas{width:100%;height:500px;position:relative;background:#1A2035}
+.map-toolbar{position:absolute;top:14px;left:14px;display:flex;gap:8px;z-index:10}
+.map-btn{background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;transition:all .15s}
+.map-btn:hover,.map-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.map-stats{position:absolute;bottom:14px;left:14px;display:flex;gap:8px;z-index:10}
+.map-pill{background:rgba(13,15,20,.85);border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:11px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px)}
+.dot-online{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.dot-busy{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.dot-searching{width:7px;height:7px;border-radius:50%;background:var(--yellow)}
+.live-rides-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden}
+.panel-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-title{font-family:var(--font-head);font-weight:700;font-size:14px}
+.live-badge{background:rgba(255,79,107,.15);color:var(--red);border:1px solid rgba(255,79,107,.25);font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;animation:pulse-sos 2s ease infinite}
+.rides-list{flex:1;overflow-y:auto;padding:8px}
+.ride-item{padding:10px 12px;border-radius:8px;margin-bottom:4px;cursor:pointer;transition:background .15s;border:1px solid transparent}
+.ride-item:hover{background:var(--surface2);border-color:var(--border)}
+.ride-route{font-size:12px;font-weight:500;line-height:1.4}
+.ride-route .from{color:var(--green);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.ride-route .to{color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.ride-meta{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.status-pill{padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600}
+.status-ongoing{background:rgba(75,158,255,.15);color:var(--blue)}
+.status-searching{background:rgba(255,209,102,.15);color:var(--yellow)}
+.status-accepted{background:rgba(46,204,138,.15);color:var(--green)}
+.status-arriving{background:rgba(255,107,53,.15);color:var(--accent)}
+
+/* ── Tables ── */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+.table-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-title{font-family:var(--font-head);font-weight:700;font-size:15px}
+.filter-tabs{display:flex;gap:4px;background:var(--surface2);border-radius:8px;padding:3px}
+.filter-tab{padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--text2);transition:all .15s}
+.filter-tab.active{background:var(--accent);color:#fff}
+table{width:100%;border-collapse:collapse}
+th{padding:11px 16px;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;text-align:left;border-bottom:1px solid var(--border);font-weight:600;background:var(--surface2)}
+td{padding:13px 16px;border-bottom:1px solid rgba(42,47,69,.5);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,107,53,.03)}
+.driver-cell{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:8px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0;position:relative}
+.avatar-online::after{content:'';position:absolute;bottom:1px;right:1px;width:8px;height:8px;background:var(--green);border-radius:50%;border:2px solid var(--surface)}
+.avatar-busy::after{content:'';position:absolute;bottom:1px;right:1px;width:8px;height:8px;background:var(--accent);border-radius:50%;border:2px solid var(--surface)}
+.cell-name{font-weight:500}
+.cell-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.badge{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.badge-pending{background:rgba(255,209,102,.15);color:var(--yellow)}
+.badge-approved{background:rgba(46,204,138,.15);color:var(--green)}
+.badge-rejected{background:rgba(255,79,107,.15);color:var(--red)}
+.badge-suspended{background:rgba(139,146,176,.15);color:var(--text2)}
+.rating{display:flex;align-items:center;gap:4px;color:var(--yellow);font-size:12px;font-weight:600}
+.vehicle-badge{background:var(--surface3);color:var(--text2);padding:2px 8px;border-radius:6px;font-size:11px}
+.action-btns{display:flex;gap:6px}
+.icon-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s}
+.icon-btn:hover{background:var(--surface3);color:var(--text)}
+.icon-btn.approve:hover{background:rgba(46,204,138,.2);color:var(--green);border-color:var(--green)}
+.icon-btn.reject:hover{background:rgba(255,79,107,.2);color:var(--red);border-color:var(--red)}
+.pagination{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:between;gap:8px;font-size:12px;color:var(--text2)}
+
+/* ── Fare config ── */
+.fare-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.fare-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.fare-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px}
+.fare-input-wrap{position:relative}
+.fare-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:13px;font-weight:500}
+.fare-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px 10px 36px;color:var(--text);font-family:var(--font-body);font-size:16px;font-weight:600;outline:none;transition:border-color .15s}
+.fare-input:focus{border-color:var(--accent)}
+.fare-desc{font-size:11px;color:var(--text3);margin-top:6px}
+.surge-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.surge-slider{width:100%;margin:12px 0;accent-color:var(--accent)}
+.save-bar{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+
+/* ── Complaints ── */
+.complaint-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:12px;transition:border-color .15s}
+.complaint-item:hover{border-color:var(--accent)}
+.complaint-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.complaint-cat{font-size:10px;text-transform:uppercase;letter-spacing:.8px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--surface3)}
+.complaint-body{font-size:13px;color:var(--text2);line-height:1.5}
+.complaint-meta{font-size:11px;color:var(--text3);margin-top:8px}
+
+/* ── Toast ── */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:13px;display:flex;align-items:center;gap:10px;min-width:240px;animation:slide-in .25s ease;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--blue)}
+@keyframes slide-in{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── Mobile app mockups ── */
+.mockups-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.phone-frame{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.phone-header{background:var(--surface2);padding:14px 18px;border-bottom:1px solid var(--border);font-family:var(--font-head);font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;color:var(--accent)}
+.phone-body{padding:0}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── Responsive ── */
+@media(max-width:1200px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .charts-row{grid-template-columns:1fr}
+  .map-section{grid-template-columns:1fr}
+  .fare-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">ZC</div>
+      <div class="logo-text">Zebilla Candoo<span>Admin Dashboard</span></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="showSection('overview',this)">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showSection('map',this)">
+      <span class="nav-icon">🗺️</span> Live Map
+    </div>
+    <div class="nav-section">Management</div>
+    <div class="nav-item" onclick="showSection('drivers',this)">
+      <span class="nav-icon">🏍️</span> Candoo Drivers
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" onclick="showSection('users',this)">
+      <span class="nav-icon">👥</span> Riders
+    </div>
+    <div class="nav-item" onclick="showSection('rides',this)">
+      <span class="nav-icon">🛣️</span> All Rides
+    </div>
+    <div class="nav-section">Finance & Config</div>
+    <div class="nav-item" onclick="showSection('fare',this)">
+      <span class="nav-icon">💰</span> Fare Settings
+    </div>
+    <div class="nav-item" onclick="showSection('complaints',this)">
+      <span class="nav-icon">🚨</span> Complaints
+      <span class="nav-badge">5</span>
+    </div>
+    <div class="nav-section">System</div>
+    <div class="nav-item" onclick="showSection('mobile',this)">
+      <span class="nav-icon">📱</span> App Screens
+    </div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="admin-card">
+      <div class="admin-avatar">AD</div>
+      <div class="admin-info">
+        <div class="admin-name">Admin Zebilla</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+      <div class="online-dot"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Zebilla <span>Candoo</span></div>
+    <div class="sos-badge show" id="sos-alert">🚨 SOS — Ride #ZC-041</div>
+    <div class="topbar-actions">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Search rides, drivers…" oninput="handleSearch(this.value)"/>
+      </div>
+      <button class="btn btn-ghost" onclick="showToast('Data refreshed','success')">↻ Refresh</button>
+      <button class="btn btn-primary" onclick="showToast('Export started','info')">⬇ Export</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ OVERVIEW ══ -->
+    <section class="section active" id="sec-overview">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">Total Riders</div><div class="stat-value" id="sv-users">2,847</div><div class="stat-sub up">↑ 12 today</div></div>
+        <div class="stat-card"><div class="stat-icon">🏍️</div><div class="stat-label">Active Drivers</div><div class="stat-value" id="sv-drivers">34</div><div class="stat-sub">of 58 approved</div></div>
+        <div class="stat-card"><div class="stat-icon">🛣️</div><div class="stat-label">Rides Today</div><div class="stat-value" id="sv-rides">189</div><div class="stat-sub up">↑ 23% vs yesterday</div></div>
+        <div class="stat-card"><div class="stat-icon">💵</div><div class="stat-label">Revenue Today</div><div class="stat-value" id="sv-revenue">GHS 1,240</div><div class="stat-sub up">↑ 18% vs yesterday</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-label">Avg Driver Rating</div><div class="stat-value">4.7</div><div class="stat-sub">from 1,204 reviews</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Completion Rate</div><div class="stat-value">91%</div><div class="stat-sub">9% cancellations</div></div>
+        <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-label">Avg Wait Time</div><div class="stat-value">4.2 min</div><div class="stat-sub up">↓ 0.8 min improvement</div></div>
+        <div class="stat-card"><div class="stat-icon">🔄</div><div class="stat-label">Pending Approval</div><div class="stat-value" style="color:var(--yellow)">3</div><div class="stat-sub">new driver registrations</div></div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Rides & Revenue — Last 14 Days</div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#FF6B35"></span>Rides</span>
+              <span><span class="legend-dot" style="background:#FFB347"></span>Revenue (GHS)</span>
+            </div>
+          </div>
+          <div style="position:relative;height:220px"><canvas id="ridesChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Payment Methods</div></div>
+          <div style="position:relative;height:180px"><canvas id="payChart"></canvas></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:11px;color:var(--text2)">
+            <span><span class="legend-dot" style="background:#FF6B35;display:inline-block;border-radius:2px"></span> Cash 58%</span>
+            <span><span class="legend-dot" style="background:#FFB347;display:inline-block;border-radius:2px"></span> MTN MoMo 28%</span>
+            <span><span class="legend-dot" style="background:#4B9EFF;display:inline-block;border-radius:2px"></span> Vodafone 9%</span>
+            <span><span class="legend-dot" style="background:#2ECC8A;display:inline-block;border-radius:2px"></span> AirtelTigo 5%</span>
+          </div>
+        </div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Rides by Hour — Today</div></div>
+          <div style="position:relative;height:180px"><canvas id="hourChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div class="chart-title">Vehicle Type Split</div></div>
+          <div style="position:relative;height:180px"><canvas id="vehicleChart"></canvas></div>
+          <div style="display:flex;gap:14px;margin-top:12px;font-size:11px;color:var(--text2)">
+            <span><span class="legend-dot" style="background:#FF6B35;display:inline-block;border-radius:2px"></span> Motorbike 72%</span>
+            <span><span class="legend-dot" style="background:#FFB347;display:inline-block;border-radius:2px"></span> Tricycle 28%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ LIVE MAP ══ -->
+    <section class="section" id="sec-map">
+      <div class="map-section">
+        <div class="map-card">
+          <div class="map-toolbar">
+            <button class="map-btn active" id="mapFilterAll" onclick="setMapFilter('all',this)">All</button>
+            <button class="map-btn" id="mapFilterAvail" onclick="setMapFilter('available',this)">Available</button>
+            <button class="map-btn" id="mapFilterBusy" onclick="setMapFilter('busy',this)">On Ride</button>
+          </div>
+          <canvas id="mapCanvas" class="map-canvas" width="900" height="500"></canvas>
+          <div class="map-stats">
+            <div class="map-pill"><span class="dot-online"></span> <span id="mp-online">34 online</span></div>
+            <div class="map-pill"><span class="dot-busy"></span> <span id="mp-busy">12 on ride</span></div>
+            <div class="map-pill"><span class="dot-searching"></span> <span id="mp-search">3 searching</span></div>
+          </div>
+        </div>
+        <div class="live-rides-panel">
+          <div class="panel-header">
+            <div class="panel-title">Active Rides</div>
+            <div class="live-badge">● LIVE</div>
+          </div>
+          <div class="rides-list" id="liveRidesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ DRIVERS ══ -->
+    <section class="section" id="sec-drivers">
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Candoo Drivers</div>
+          <div class="filter-tabs">
+            <div class="filter-tab active" onclick="filterDrivers('all',this)">All (58)</div>
+            <div class="filter-tab" onclick="filterDrivers('pending',this)">Pending (3)</div>
+            <div class="filter-tab" onclick="filterDrivers('approved',this)">Active (50)</div>
+            <div class="filter-tab" onclick="filterDrivers('suspended',this)">Suspended (5)</div>
+          </div>
+          <div class="search-bar" style="width:200px">
+            <span>🔍</span><input type="text" placeholder="Search driver…"/>
+          </div>
+        </div>
+        <table id="driversTable">
+          <thead><tr><th>Driver</th><th>Vehicle</th><th>Status</th><th>Rides</th><th>Rating</th><th>Earnings</th><th>Actions</th></tr></thead>
+          <tbody id="driversBody"></tbody>
+        </table>
+        <div class="pagination"><span style="flex:1">Showing 1–10 of 58 drivers</span>
+          <button class="btn btn-ghost" style="padding:6px 12px">← Prev</button>
+          <button class="btn btn-ghost" style="padding:6px 12px">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ USERS ══ -->
+    <section class="section" id="sec-users">
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Registered Riders</div>
+          <div class="search-bar"><span>🔍</span><input type="text" placeholder="Search rider…"/></div>
+        </div>
+        <table>
+          <thead><tr><th>Rider</th><th>Phone</th><th>Total Rides</th><th>Rating</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══ ALL RIDES ══ -->
+    <section class="section" id="sec-rides">
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">All Rides</div>
+          <div class="filter-tabs">
+            <div class="filter-tab active" onclick="filterRides('all',this)">All</div>
+            <div class="filter-tab" onclick="filterRides('completed',this)">Completed</div>
+            <div class="filter-tab" onclick="filterRides('cancelled',this)">Cancelled</div>
+            <div class="filter-tab" onclick="filterRides('ongoing',this)">Ongoing</div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Ride ID</th><th>Rider</th><th>Driver</th><th>Route</th><th>Fare</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="ridesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══ FARE SETTINGS ══ -->
+    <section class="section" id="sec-fare">
+      <div style="margin-bottom:20px">
+        <div class="chart-title" style="font-family:var(--font-head);font-size:20px;font-weight:800;margin-bottom:4px">Fare Configuration</div>
+        <p style="color:var(--text2);font-size:13px">Set pricing for all Candoo rides in Zebilla. Changes apply immediately.</p>
+      </div>
+      <div style="background:rgba(255,107,53,.08);border:1px solid rgba(255,107,53,.25);border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:var(--accent)">
+        ⚡ Surge pricing is currently <strong>ACTIVE</strong> — 1.5× multiplier. 18 of 34 online drivers are busy (53%).
+      </div>
+      <div class="fare-grid">
+        <div class="fare-card">
+          <div class="fare-label">Base Fare</div>
+          <div class="fare-input-wrap"><span class="fare-prefix">₵</span><input class="fare-input" type="number" id="fare-base" value="2.00" step="0.5" oninput="updateFarePreview()"/></div>
+          <div class="fare-desc">Charged at ride start regardless of distance</div>
+        </div>
+        <div class="fare-card">
+          <div class="fare-label">Per Kilometre</div>
+          <div class="fare-input-wrap"><span class="fare-prefix">₵</span><input class="fare-input" type="number" id="fare-km" value="1.50" step="0.1" oninput="updateFarePreview()"/></div>
+          <div class="fare-desc">Added for each km of the trip distance</div>
+        </div>
+        <div class="fare-card">
+          <div class="fare-label">Per Minute</div>
+          <div class="fare-input-wrap"><span class="fare-prefix">₵</span><input class="fare-input" type="number" id="fare-min" value="0.20" step="0.05" oninput="updateFarePreview()"/></div>
+          <div class="fare-desc">Added for each minute of ride duration</div>
+        </div>
+        <div class="fare-card">
+          <div class="fare-label">Minimum Fare</div>
+          <div class="fare-input-wrap"><span class="fare-prefix">₵</span><input class="fare-input" type="number" id="fare-min-fare" value="3.00" step="0.5" oninput="updateFarePreview()"/></div>
+          <div class="fare-desc">Minimum charge for any completed trip</div>
+        </div>
+        <div class="fare-card">
+          <div class="fare-label">Tricycle Multiplier</div>
+          <div class="fare-input-wrap"><span class="fare-prefix">×</span><input class="fare-input" type="number" id="fare-trike" value="1.30" step="0.05" oninput="updateFarePreview()"/></div>
+          <div class="fare-desc">Premium applied for tricycle rides</div>
+        </div>
+        <div class="fare-card">
+          <div class="fare-label">Driver Commission</div>
+          <div class="fare-input-wrap"><span class="fare-prefix">%</span><input class="fare-input" type="number" id="fare-comm" value="80" step="1" min="50" max="95" oninput="updateFarePreview()"/></div>
+          <div class="fare-desc">% of fare paid to the Candoo driver</div>
+        </div>
+      </div>
+      <div class="surge-card">
+        <div class="chart-title" style="font-family:var(--font-head);font-weight:700;margin-bottom:4px">Surge Pricing</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:14px">Surge activates when driver utilisation exceeds the threshold below.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div>
+            <div class="fare-label">Surge Threshold (% drivers busy)</div>
+            <input type="range" class="surge-slider" id="surge-thresh" min="50" max="95" value="70" oninput="document.getElementById('surge-thresh-val').textContent=this.value+'%'"/>
+            <div style="font-size:13px;color:var(--text);font-weight:600" id="surge-thresh-val">70%</div>
+          </div>
+          <div>
+            <div class="fare-label">Surge Multiplier</div>
+            <input type="range" class="surge-slider" id="surge-multi" min="120" max="300" value="150" oninput="document.getElementById('surge-multi-val').textContent=(this.value/100).toFixed(1)+'×'"/>
+            <div style="font-size:13px;color:var(--text);font-weight:600" id="surge-multi-val">1.5×</div>
+          </div>
+        </div>
+      </div>
+      <div class="save-bar">
+        <div>
+          <div style="font-weight:600;font-size:14px">Fare preview: 3km motorbike ride = <span id="fare-preview" style="color:var(--accent)">GHS 7.00</span></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">Driver earns <span id="driver-preview">GHS 5.60</span> · Platform keeps <span id="platform-preview">GHS 1.40</span></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" onclick="showToast('Changes discarded','info')">Discard</button>
+          <button class="btn btn-primary" onclick="saveFareConfig()">Save Fare Config</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ COMPLAINTS ══ -->
+    <section class="section" id="sec-complaints">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div>
+          <div style="font-family:var(--font-head);font-size:20px;font-weight:800">Complaints & Disputes</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:2px">5 open · 2 reviewing · 48 resolved this month</div>
+        </div>
+        <div class="filter-tabs">
+          <div class="filter-tab active">Open</div>
+          <div class="filter-tab">Reviewing</div>
+          <div class="filter-tab">Resolved</div>
+        </div>
+      </div>
+      <div id="complaintsList"></div>
+    </section>
+
+    <!-- ══ MOBILE APP SCREENS ══ -->
+    <section class="section" id="sec-mobile">
+      <div style="margin-bottom:20px">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:800">Mobile App — Screen Previews</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:2px">React Native / Flutter UI reference for Rider and Driver apps</div>
+      </div>
+      <div class="mockups-grid" id="mockupsGrid"></div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ══ TOAST CONTAINER ══ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ──────────────────────────────────────────────────────────────────────────────
+// SECTION NAVIGATION
+// ──────────────────────────────────────────────────────────────────────────────
+function showSection(id, navEl) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  navEl.classList.add('active');
+  const titles = {overview:'Dashboard Overview',map:'Live Map — Zebilla',drivers:'Candoo Drivers',users:'Riders',rides:'All Rides',fare:'Fare Settings',complaints:'Complaints',mobile:'App Screens'};
+  document.querySelector('.topbar-title').innerHTML = 'Zebilla <span style="color:var(--accent)">' + (titles[id]||id) + '</span>';
+  if (id === 'map') startMapAnimation();
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// TOAST
+// ──────────────────────────────────────────────────────────────────────────────
+function showToast(msg, type='info') {
+  const icons = {success:'✅',error:'❌',info:'ℹ️'};
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// CHART.JS CHARTS
+// ──────────────────────────────────────────────────────────────────────────────
+const gridColor = 'rgba(42,47,69,0.8)';
+const fontColor = '#8B92B0';
+const commonOpts = {responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{color:gridColor},ticks:{color:fontColor,font:{size:10}}}, y:{grid:{color:gridColor},ticks:{color:fontColor,font:{size:10}}}}};
+
+const days14 = ['Apr 28','29','30','May 1','2','3','4','5','6','7','8','9','10','11'];
+new Chart(document.getElementById('ridesChart'), {
+  type:'bar',
+  data:{labels:days14,datasets:[
+    {label:'Rides',data:[88,102,95,110,130,145,98,122,140,155,167,142,178,189],backgroundColor:'rgba(255,107,53,0.7)',borderRadius:4,yAxisID:'y'},
+    {label:'Revenue',data:[580,690,640,730,870,980,660,810,940,1040,1120,950,1180,1240],borderColor:'#FFB347',backgroundColor:'rgba(255,179,71,0.08)',type:'line',tension:.4,pointRadius:2,yAxisID:'y1'},
+  ]},
+  options:{...commonOpts,scales:{x:{grid:{color:gridColor},ticks:{color:fontColor,font:{size:10}}},y:{grid:{color:gridColor},ticks:{color:fontColor,font:{size:10}},position:'left'},y1:{position:'right',grid:{display:false},ticks:{color:'#FFB347',font:{size:10}}}}},
+});
+
+new Chart(document.getElementById('payChart'), {
+  type:'doughnut',
+  data:{labels:['Cash','MTN MoMo','Vodafone','AirtelTigo'],datasets:[{data:[58,28,9,5],backgroundColor:['#FF6B35','#FFB347','#4B9EFF','#2ECC8A'],borderWidth:0,hoverOffset:6}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'68%'},
+});
+
+const hours = Array.from({length:24},(_,i)=>i.toString().padStart(2,'0')+':00');
+const hourData = [2,1,0,0,1,4,12,22,30,25,18,22,16,19,24,28,32,27,22,18,14,10,7,4];
+new Chart(document.getElementById('hourChart'), {
+  type:'bar',
+  data:{labels:hours,datasets:[{label:'Rides',data:hourData,backgroundColor:hours.map((_,i)=>hourData[i]===Math.max(...hourData)?'#FF6B35':'rgba(255,107,53,0.35)'),borderRadius:3}]},
+  options:{...commonOpts},
+});
+
+new Chart(document.getElementById('vehicleChart'), {
+  type:'pie',
+  data:{labels:['Motorbike','Tricycle'],datasets:[{data:[72,28],backgroundColor:['#FF6B35','#FFB347'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}},
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
+// MAP SIMULATION
+// ──────────────────────────────────────────────────────────────────────────────
+const drivers_data = Array.from({length:40},(_,i)=>({
+  id:`D${i+1}`, x:150+Math.random()*600, y:60+Math.random()*380,
+  status:['online','busy','online','online','searching'][i%5],
+  vx:(Math.random()-.5)*0.8, vy:(Math.random()-.5)*0.8,
+}));
+
+const roads = [
+  {x1:100,y1:250,x2:800,y2:250},{x1:450,y1:60,x2:450,y2:440},
+  {x1:100,y1:140,x2:550,y2:140},{x1:550,y1:140,x2:800,y2:300},
+  {x1:200,y1:60,x2:200,y2:440},{x1:700,y1:60,x2:700,y2:440},
+  {x1:100,y1:360,x2:800,y2:360},{x1:100,y1:180,x2:400,y2:180},
+];
+const landmarks = [
+  {x:450,y:250,label:'Zebilla Market',icon:'🏪'},{x:200,y:140,label:'Zebilla Hospital',icon:'🏥'},
+  {x:700,y:250,label:'Police Station',icon:'🚔'},{x:200,y:360,label:'Bus Terminal',icon:'🚌'},
+  {x:700,y:140,label:'Zebilla School',icon:'🏫'},{x:450,y:360,label:'Town Hall',icon:'🏛️'},
+];
+
+let mapFilter = 'all';
+let mapAnimFrame;
+
+function setMapFilter(f, btn) {
+  mapFilter = f;
+  document.querySelectorAll('.map-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function startMapAnimation() {
+  if (mapAnimFrame) return;
+  drawMap();
+}
+
+function drawMap() {
+  const canvas = document.getElementById('mapCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  ctx.fillStyle = '#141828';
+  ctx.fillRect(0,0,W,H);
+
+  // Grid subtle
+  ctx.strokeStyle = 'rgba(42,47,69,0.5)'; ctx.lineWidth = 0.5;
+  for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+
+  // Roads
+  ctx.strokeStyle='#2A3050'; ctx.lineWidth=8;
+  roads.forEach(r=>{ctx.beginPath();ctx.moveTo(r.x1,r.y1);ctx.lineTo(r.x2,r.y2);ctx.stroke()});
+  ctx.strokeStyle='#3A4070'; ctx.lineWidth=1.5;
+  roads.forEach(r=>{ctx.beginPath();ctx.moveTo(r.x1,r.y1);ctx.lineTo(r.x2,r.y2);ctx.stroke()});
+
+  // Landmarks
+  landmarks.forEach(l=>{
+    ctx.fillStyle='rgba(21,24,32,0.9)';
+    ctx.beginPath();ctx.roundRect(l.x-42,l.y-14,84,26,6);ctx.fill();
+    ctx.strokeStyle='rgba(42,47,69,0.8)';ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.roundRect(l.x-42,l.y-14,84,26,6);ctx.stroke();
+    ctx.fillStyle='#555D7A';ctx.font='11px DM Sans';ctx.textAlign='center';
+    ctx.fillText(l.icon+' '+l.label,l.x,l.y+4);
+  });
+
+  // Move drivers
+  drivers_data.forEach(d=>{
+    d.x+=d.vx; d.y+=d.vy;
+    if(d.x<80||d.x>820){d.vx*=-1}
+    if(d.y<40||d.y>460){d.vy*=-1}
+  });
+
+  // Draw drivers
+  const filtered = mapFilter==='all'?drivers_data:drivers_data.filter(d=>
+    mapFilter==='available'?d.status==='online':d.status==='busy'||d.status==='searching'
+  );
+  filtered.forEach(d=>{
+    const colors = {online:'#2ECC8A',busy:'#FF6B35',searching:'#FFD166'};
+    const c = colors[d.status]||'#2ECC8A';
+    // Glow
+    const grd = ctx.createRadialGradient(d.x,d.y,0,d.x,d.y,16);
+    grd.addColorStop(0,c+'55'); grd.addColorStop(1,c+'00');
+    ctx.fillStyle=grd; ctx.beginPath();ctx.arc(d.x,d.y,16,0,Math.PI*2);ctx.fill();
+    // Marker
+    ctx.fillStyle=c; ctx.strokeStyle='#0D0F14'; ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(d.x,d.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();
+    // Vehicle icon
+    ctx.fillStyle='#fff';ctx.font='bold 8px DM Sans';ctx.textAlign='center';
+    ctx.fillText(d.id.slice(0,2),d.x,d.y+3);
+  });
+
+  // SOS pulse
+  const sos = drivers_data[3];
+  const t = Date.now()/1000;
+  const r = 14+Math.sin(t*4)*6;
+  ctx.strokeStyle='rgba(255,79,107,0.8)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(sos.x,sos.y,r,0,Math.PI*2);ctx.stroke();
+
+  mapAnimFrame = requestAnimationFrame(drawMap);
+}
+
+// Live rides panel
+const liveRides = [
+  {id:'ZC-041',from:'Market Area',to:'Hospital Rd',status:'ongoing',fare:'GHS 8.50',eta:'2 min'},
+  {id:'ZC-042',from:'Bus Terminal',to:'Zebilla Poly',status:'accepted',fare:'GHS 6.00',eta:'4 min'},
+  {id:'ZC-043',from:'Town Hall',to:'North Village',status:'searching',fare:'GHS 12.00',eta:'—'},
+  {id:'ZC-044',from:'Police Stn',to:'Zebilla Mkt',status:'arriving',fare:'GHS 5.50',eta:'1 min'},
+  {id:'ZC-045',from:'School Rd',to:'Agupla Area',status:'ongoing',fare:'GHS 9.00',eta:'5 min'},
+];
+const liveEl = document.getElementById('liveRidesList');
+liveRides.forEach(r=>{
+  const cls = `status-${r.status}`;
+  liveEl.innerHTML += `<div class="ride-item">
+    <div class="ride-route"><span class="from">From:</span> ${r.from}</div>
+    <div class="ride-route" style="margin-top:2px"><span class="to">To:</span> ${r.to}</div>
+    <div class="ride-meta">
+      <span class="status-pill ${cls}">${r.status}</span>
+      <span style="font-size:11px;color:var(--text3)">${r.fare}</span>
+    </div>
+  </div>`;
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
+// DRIVERS TABLE
+// ──────────────────────────────────────────────────────────────────────────────
+const drivers_mock = [
+  {name:'Abubakari Issah',phone:'0244 123 456',vehicle:'Motorbike',plate:'GN 4521-20',rides:234,rating:4.8,earnings:1240,status:'approved',online:true},
+  {name:'Fatima Alhassan',phone:'0556 789 012',vehicle:'Tricycle',plate:'UW 2134-19',rides:189,rating:4.6,earnings:980,status:'approved',online:true,busy:true},
+  {name:'Yakubu Mohammed',phone:'0241 345 678',vehicle:'Motorbike',plate:'BA 8810-22',rides:56,rating:4.9,earnings:420,status:'approved',online:false},
+  {name:'Amina Sulemana',phone:'0200 567 890',vehicle:'Motorbike',plate:'NP 1122-21',rides:0,rating:5.0,earnings:0,status:'pending',online:false},
+  {name:'Ibrahim Daana',phone:'0248 901 234',vehicle:'Tricycle',plate:'UE 3344-20',rides:0,rating:5.0,earnings:0,status:'pending',online:false},
+  {name:'Zuleiha Awuni',phone:'0542 678 901',vehicle:'Motorbike',plate:'UP 5566-23',rides:312,rating:4.7,earnings:1890,status:'approved',online:true},
+  {name:'Fuseini Adam',phone:'0244 234 567',vehicle:'Motorbike',plate:'BA 7788-21',rides:145,rating:4.5,earnings:780,status:'approved',online:false},
+  {name:'Rahinatu Bukari',phone:'0244 890 123',vehicle:'Tricycle',plate:'UW 9900-20',rides:0,rating:5.0,earnings:0,status:'pending',online:false},
+  {name:'Mahama Abass',phone:'0554 456 789',vehicle:'Motorbike',plate:'GE 2211-22',rides:67,rating:3.8,earnings:340,status:'suspended',online:false},
+  {name:'Hajia Salamatu',phone:'0241 678 901',vehicle:'Motorbike',plate:'NP 4433-21',rides:89,rating:4.4,earnings:560,status:'approved',online:true},
+];
+let currentFilter = 'all';
+function renderDrivers(list) {
+  const body = document.getElementById('driversBody');
+  body.innerHTML = list.map(d=>{
+    const statusBadge = `<span class="badge badge-${d.status}">${d.status}</span>`;
+    const avatarClass = d.busy?'avatar-busy':d.online?'avatar-online':'';
+    const actions = d.status==='pending'
+      ? `<div class="action-btns"><button class="icon-btn approve" onclick="approveDriver('${d.name}')" title="Approve">✓</button><button class="icon-btn reject" onclick="rejectDriver('${d.name}')" title="Reject">✕</button></div>`
+      : `<div class="action-btns"><button class="icon-btn" title="View">👁</button><button class="icon-btn" title="Suspend" onclick="showToast('Action taken','info')">⏸</button></div>`;
+    return `<tr>
+      <td><div class="driver-cell"><div class="avatar ${avatarClass}">${d.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div><div class="cell-name">${d.name}</div><div class="cell-sub">${d.phone}</div></div></div></td>
+      <td><span class="vehicle-badge">${d.vehicle}</span><div class="cell-sub">${d.plate}</div></td>
+      <td>${statusBadge}</td>
+      <td>${d.rides}</td>
+      <td><span class="rating">★ ${d.rating.toFixed(1)}</span></td>
+      <td>GHS ${d.earnings.toLocaleString()}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+}
+function filterDrivers(f, el) {
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = f;
+  const filtered = f==='all'?drivers_mock:drivers_mock.filter(d=>d.status===f);
+  renderDrivers(filtered);
+}
+function approveDriver(name) {
+  showToast(`✅ ${name} approved as Candoo Driver!`, 'success');
+}
+function rejectDriver(name) {
+  showToast(`Driver ${name} registration rejected.`, 'error');
+}
+renderDrivers(drivers_mock);
+
+// ──────────────────────────────────────────────────────────────────────────────
+// USERS TABLE
+// ──────────────────────────────────────────────────────────────────────────────
+const users_mock = [
+  {name:'Aisha Tampuri',phone:'0244 111 222',rides:45,rating:4.9,joined:'Jan 12, 2025',active:true},
+  {name:'Kofi Asante',phone:'0556 333 444',rides:12,rating:4.5,joined:'Mar 3, 2025',active:true},
+  {name:'Mariama Zakaria',phone:'0241 555 666',rides:89,rating:4.8,joined:'Oct 18, 2024',active:true},
+  {name:'Osman Banda',phone:'0200 777 888',rides:3,rating:5.0,joined:'Apr 7, 2025',active:true},
+  {name:'Laadi Suuri',phone:'0248 999 000',rides:0,rating:5.0,joined:'Apr 10, 2025',active:false},
+  {name:'Emmanuel Nkrumah',phone:'0542 222 333',rides:34,rating:4.6,joined:'Feb 20, 2025',active:true},
+];
+document.getElementById('usersBody').innerHTML = users_mock.map(u=>`<tr>
+  <td><div class="driver-cell"><div class="avatar">${u.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div><div class="cell-name">${u.name}</div></div></div></td>
+  <td style="color:var(--text2)">${u.phone}</td>
+  <td>${u.rides}</td>
+  <td><span class="rating">★ ${u.rating.toFixed(1)}</span></td>
+  <td style="color:var(--text2);font-size:12px">${u.joined}</td>
+  <td><span class="badge ${u.active?'badge-approved':'badge-suspended'}">${u.active?'active':'inactive'}</span></td>
+  <td><div class="action-btns"><button class="icon-btn" onclick="showToast('Opening rider profile','info')">👁</button></div></td>
+</tr>`).join('');
+
+// ──────────────────────────────────────────────────────────────────────────────
+// RIDES TABLE
+// ──────────────────────────────────────────────────────────────────────────────
+const rides_mock = [
+  {id:'ZC-041',rider:'Aisha T.',driver:'Abubakari I.',from:'Market',to:'Hospital',fare:8.50,pay:'Cash',status:'ongoing',date:'Today 14:32'},
+  {id:'ZC-040',rider:'Kofi A.',driver:'Fatima A.',from:'Bus Terminal',to:'Poly',fare:6.00,pay:'MTN MoMo',status:'completed',date:'Today 14:10'},
+  {id:'ZC-039',rider:'Mariama Z.',driver:'Zuleiha A.',from:'Town Hall',to:'N. Village',fare:12.00,pay:'Cash',status:'completed',date:'Today 13:55'},
+  {id:'ZC-038',rider:'Osman B.',driver:'—',from:'School Rd',to:'Agupla',fare:0,pay:'—',status:'cancelled',date:'Today 13:40'},
+  {id:'ZC-037',rider:'Emmanuel N.',driver:'Yakubu M.',from:'Police Stn',to:'Market',fare:5.50,pay:'Vodafone',status:'completed',date:'Today 13:20'},
+  {id:'ZC-036',rider:'Laadi S.',driver:'Hajia S.',from:'Agupla',to:'Hospital',fare:9.00,pay:'MTN MoMo',status:'completed',date:'Today 13:05'},
+];
+function renderRides(list) {
+  document.getElementById('ridesBody').innerHTML = list.map(r=>{
+    const sc = r.status==='completed'?'badge-approved':r.status==='cancelled'?'badge-rejected':r.status==='ongoing'?'badge-pending':'badge-pending';
+    return `<tr>
+      <td style="font-family:var(--font-head);font-size:12px;color:var(--accent)">${r.id}</td>
+      <td>${r.rider}</td>
+      <td>${r.driver}</td>
+      <td style="font-size:12px"><span style="color:var(--green)">${r.from}</span> → <span style="color:var(--accent)">${r.to}</span></td>
+      <td style="font-weight:600">${r.fare?'GHS '+r.fare.toFixed(2):'—'}</td>
+      <td style="font-size:12px;color:var(--text2)">${r.pay}</td>
+      <td><span class="badge ${sc}">${r.status}</span></td>
+      <td style="font-size:11px;color:var(--text3)">${r.date}</td>
+    </tr>`;
+  }).join('');
+}
+function filterRides(f, el) {
+  document.querySelectorAll('#sec-rides .filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = f==='all'?rides_mock:rides_mock.filter(r=>r.status===f);
+  renderRides(filtered);
+}
+renderRides(rides_mock);
+
+// ──────────────────────────────────────────────────────────────────────────────
+// FARE PREVIEW
+// ──────────────────────────────────────────────────────────────────────────────
+function updateFarePreview() {
+  const base = parseFloat(document.getElementById('fare-base').value)||2;
+  const km = parseFloat(document.getElementById('fare-km').value)||1.5;
+  const min = parseFloat(document.getElementById('fare-min').value)||0.2;
+  const minFare = parseFloat(document.getElementById('fare-min-fare').value)||3;
+  const comm = parseFloat(document.getElementById('fare-comm').value)||80;
+  const total = Math.max(minFare, base + (km*3) + (min*12));
+  const dEarns = total * (comm/100);
+  const platform = total - dEarns;
+  document.getElementById('fare-preview').textContent = 'GHS ' + total.toFixed(2);
+  document.getElementById('driver-preview').textContent = 'GHS ' + dEarns.toFixed(2);
+  document.getElementById('platform-preview').textContent = 'GHS ' + platform.toFixed(2);
+}
+updateFarePreview();
+
+function saveFareConfig() {
+  showToast('Fare configuration saved successfully!', 'success');
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// COMPLAINTS
+// ──────────────────────────────────────────────────────────────────────────────
+const complaints = [
+  {id:'CP-021',cat:'Safety',from:'Aisha Tampuri (Rider)',ride:'ZC-038',desc:'Driver took a very unsafe route through unmarked roads and was driving recklessly at high speed.',status:'open',time:'2h ago'},
+  {id:'CP-022',cat:'Payment',from:'Kofi Asante (Rider)',ride:'ZC-035',desc:'I was charged GHS 18 but the app showed an estimate of GHS 10. The driver claimed the app had errors.',status:'open',time:'3h ago'},
+  {id:'CP-023',cat:'Behavior',from:'Mariama Zakaria (Rider)',ride:'ZC-031',desc:'Driver was very rude and used inappropriate language during the trip. Made me feel unsafe.',status:'open',time:'5h ago'},
+  {id:'CP-024',cat:'Route',from:'Abubakari Issah (Driver)',ride:'ZC-029',desc:'Rider refused to pay after the trip was completed and said the app is not working.',status:'open',time:'6h ago'},
+  {id:'CP-025',cat:'App Issue',from:'Osman Banda (Rider)',ride:'ZC-027',desc:'App crashed mid-ride and I lost track of the driver. Had to call manually.',status:'open',time:'8h ago'},
+];
+const catColors = {Safety:'var(--red)',Payment:'var(--yellow)',Behavior:'var(--accent)',Route:'var(--blue)','App Issue':'var(--green)'};
+document.getElementById('complaintsList').innerHTML = complaints.map(c=>`
+  <div class="complaint-item">
+    <div class="complaint-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="complaint-cat" style="color:${catColors[c.cat]||'var(--text2)'}">${c.cat}</span>
+        <span style="font-size:12px;color:var(--text3)">${c.id} · Ride ${c.ride}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3)">${c.time}</span>
+        <button class="btn btn-success" style="padding:5px 10px;font-size:11px" onclick="showToast('Complaint marked as resolved','success')">Resolve</button>
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="showToast('Moved to reviewing','info')">Review</button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px">Reported by: ${c.from}</div>
+    <div class="complaint-body">${c.desc}</div>
+  </div>`).join('');
+
+// ──────────────────────────────────────────────────────────────────────────────
+// MOBILE APP PREVIEWS
+// ──────────────────────────────────────────────────────────────────────────────
+const screens = [
+  {title:'🏍️ Rider — Request Ride', html:`
+    <div style="background:#0D0F14;padding:0">
+      <div style="background:#151820;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2A2F45">
+        <span style="font-size:13px;color:#8B92B0">Good morning,</span>
+        <span style="background:rgba(255,107,53,.15);color:#FF6B35;font-size:10px;padding:3px 8px;border-radius:99px">● 34 drivers nearby</span>
+      </div>
+      <div style="padding:14px 16px">
+        <div style="background:#1C2030;border:1px solid #2A2F45;border-radius:10px;padding:12px;margin-bottom:10px">
+          <div style="font-size:10px;color:#4B9EFF;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Pickup</div>
+          <div style="font-size:13px;font-weight:600">Zebilla Market Junction</div>
+        </div>
+        <div style="background:#1C2030;border:1px solid #2A2F45;border-radius:10px;padding:12px;margin-bottom:14px">
+          <div style="font-size:10px;color:#FF6B35;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Destination</div>
+          <div style="font-size:13px;font-weight:600;color:#8B92B0">Where to?</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+          <div style="background:#1C2030;border:2px solid #FF6B35;border-radius:10px;padding:10px;text-align:center">
+            <div style="font-size:18px;margin-bottom:4px">🏍️</div>
+            <div style="font-size:12px;font-weight:600">Motorbike</div>
+            <div style="font-size:10px;color:#2ECC8A">GHS 5–12</div>
+          </div>
+          <div style="background:#1C2030;border:1px solid #2A2F45;border-radius:10px;padding:10px;text-align:center">
+            <div style="font-size:18px;margin-bottom:4px">🛺</div>
+            <div style="font-size:12px;font-weight:600">Tricycle</div>
+            <div style="font-size:10px;color:#2ECC8A">GHS 7–18</div>
+          </div>
+        </div>
+        <div style="background:#FF6B35;border-radius:10px;padding:13px;text-align:center;font-weight:700;font-size:14px;cursor:pointer">
+          Request Candoo Ride
+        </div>
+      </div>
+    </div>`},
+  {title:'🏍️ Driver — Active Ride', html:`
+    <div style="background:#0D0F14;padding:0">
+      <div style="background:#1C2030;padding:14px 16px;border-bottom:1px solid #2A2F45;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:12px;color:#8B92B0">ON RIDE</div>
+        <div style="background:rgba(46,204,138,.15);color:#2ECC8A;font-size:10px;padding:3px 8px;border-radius:99px;font-weight:700">● ONLINE</div>
+      </div>
+      <div style="padding:14px 16px">
+        <div style="background:#151820;border:1px solid #2A2F45;border-radius:10px;padding:14px;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:40px;height:40px;background:#232840;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#FF6B35;font-size:14px">AT</div>
+            <div>
+              <div style="font-weight:600;font-size:13px">Aisha Tampuri</div>
+              <div style="font-size:10px;color:#2ECC8A">★ 4.9 · 45 rides</div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:6px">
+              <div style="width:30px;height:30px;background:#1C2030;border:1px solid #2A2F45;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px">💬</div>
+              <div style="width:30px;height:30px;background:#1C2030;border:1px solid #2A2F45;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px">📞</div>
+            </div>
+          </div>
+          <div style="border-top:1px solid #2A2F45;padding-top:10px">
+            <div style="font-size:10px;color:#2ECC8A;margin-bottom:2px">DROP-OFF</div>
+            <div style="font-size:13px;font-weight:600">Zebilla District Hospital</div>
+            <div style="font-size:11px;color:#8B92B0;margin-top:2px">2.4 km · ETA 4 min</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div style="background:#1C2030;border:1px solid #2A2F45;border-radius:10px;padding:10px;text-align:center">
+            <div style="font-size:10px;color:#8B92B0;margin-bottom:2px">FARE</div>
+            <div style="font-size:16px;font-weight:700;color:#FF6B35">GHS 8.50</div>
+            <div style="font-size:10px;color:#8B92B0">Cash</div>
+          </div>
+          <div style="background:#1C2030;border:1px solid #2A2F45;border-radius:10px;padding:10px;text-align:center">
+            <div style="font-size:10px;color:#8B92B0;margin-bottom:2px">EARNINGS</div>
+            <div style="font-size:16px;font-weight:700;color:#2ECC8A">GHS 6.80</div>
+            <div style="font-size:10px;color:#8B92B0">80% share</div>
+          </div>
+        </div>
+        <div style="background:#FF4F6B;border-radius:10px;padding:11px;text-align:center;font-weight:700;font-size:13px;cursor:pointer">
+          🚨 Emergency SOS
+        </div>
+      </div>
+    </div>`},
+  {title:'📊 Driver — Earnings Dashboard', html:`
+    <div style="background:#0D0F14;padding:0">
+      <div style="background:#FF6B35;padding:18px 16px">
+        <div style="font-size:11px;color:rgba(255,255,255,.7);margin-bottom:4px">TODAY'S EARNINGS</div>
+        <div style="font-size:28px;font-weight:800;font-family:Syne,sans-serif">GHS 84.00</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.8);margin-top:4px">12 completed rides</div>
+      </div>
+      <div style="padding:14px 16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+          <div style="background:#1C2030;border:1px solid #2A2F45;border-radius:10px;padding:10px;text-align:center">
+            <div style="font-size:10px;color:#8B92B0">WEEK</div>
+            <div style="font-size:15px;font-weight:700;color:#FFB347">GHS 462</div>
+          </div>
+          <div style="background:#1C2030;border:1px solid #2A2F45;border-radius:10px;padding:10px;text-align:center">
+            <div style="font-size:10px;color:#8B92B0">MONTH</div>
+            <div style="font-size:15px;font-weight:700;color:#FFB347">GHS 1,840</div>
+          </div>
+          <div style="background:#1C2030;border:1px solid #2A2F45;border-radius:10px;padding:10px;text-align:center">
+            <div style="font-size:10px;color:#8B92B0">RATING</div>
+            <div style="font-size:15px;font-weight:700;color:#FFD166">★ 4.8</div>
+          </div>
+        </div>
+        ${['ZC-040 · GHS 6.00 · Market → Poly','ZC-039 · GHS 8.50 · Hospital → Town Hall','ZC-038 · GHS 5.00 · Bus Stn → Market','ZC-037 · GHS 12.00 · School → Agupla'].map(r=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1C2030">
+            <div style="font-size:12px">${r.split('·')[0].trim()}</div>
+            <div style="font-size:13px;font-weight:600;color:#2ECC8A">${r.split('·')[1].trim()}</div>
+          </div>`).join('')}
+      </div>
+    </div>`},
+];
+
+document.getElementById('mockupsGrid').innerHTML = screens.map(s=>`
+  <div class="phone-frame">
+    <div class="phone-header">${s.title}</div>
+    <div class="phone-body">${s.html}</div>
+  </div>`).join('');
+
+// ──────────────────────────────────────────────────────────────────────────────
+// SEARCH
+// ──────────────────────────────────────────────────────────────────────────────
+function handleSearch(q) {
+  if (!q) return;
+  showToast(`Searching for "${q}"…`, 'info');
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// LIVE COUNTERS — simulated real-time
+// ──────────────────────────────────────────────────────────────────────────────
+setInterval(()=>{
+  const ridesEl = document.getElementById('sv-rides');
+  if (ridesEl) ridesEl.textContent = (parseInt(ridesEl.textContent)||189) + (Math.random()>.7?1:0);
+  const revEl = document.getElementById('sv-revenue');
+  if (revEl) {
+    const v = parseInt(revEl.textContent.replace(/\D/g,''))||1240;
+    revEl.textContent = 'GHS ' + (v + (Math.random()>.7? Math.floor(Math.random()*12):0)).toLocaleString();
+  }
+}, 4000);
+
+// Dismiss SOS after 8s
+setTimeout(()=>{
+  const s = document.getElementById('sos-alert');
+  if(s) s.classList.remove('show');
+}, 8000);
+</script>
+</body>
+</html>
